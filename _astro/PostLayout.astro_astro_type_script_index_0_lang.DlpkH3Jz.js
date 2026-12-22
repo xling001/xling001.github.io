@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper.DHhhL8Zf.js";document.querySelector(`.diagram:not(.diagram-error)`)&&e(()=>import(`./viewer.leJcYVUk.js`).then(e=>e.init()),[]);

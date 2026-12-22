@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper.DHhhL8Zf.js";var t=document.querySelector(`#comments`);if(t){let n=new IntersectionObserver(r=>{r.some(e=>e.isIntersecting)&&(n.disconnect(),e(()=>import(`./embed.DEJmHC7K.js`).then(e=>e.mount(t.querySelector(`.comments-root`),JSON.parse(t.dataset.comments))),[]))},{rootMargin:`600px 0px`});n.observe(t)}
