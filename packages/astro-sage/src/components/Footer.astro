@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Socials from "./Socials.astro";
+import config from "@sage/config";
+
+type Props = {
+  noMarginTop?: boolean;
+} & HTMLAttributes<"footer">;
+
+const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+const currentYear = new Date().getFullYear();
+---
+
+<footer
+  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  {...attrs}
+>
+  <div class="border-border text-muted-foreground flex flex-col items-center justify-between gap-3 border-t py-8 text-sm sm:flex-row">
+    <p class="tracking-wide">
+      © {currentYear} {config.site.author} · 草园里长出的字
+      <span class="mx-2 opacity-45" aria-hidden="true">|</span>
+      <a
+        class="hover:text-accent underline decoration-dotted underline-offset-4"
+        href="https://github.com/chintak/astro-sage"
+      >
+        以 AstroSage 排版
+      </a>
+    </p>
+    <Socials />
+  </div>
+</footer>
