@@ -13,78 +13,92 @@ type Props = {
 
 const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
-const { title, description, series, draft, ...props } = data;
+const { title, description, series, draft, featured, ...props } = data;
 const locale = Astro.currentLocale ?? config.site.lang;
 ---
 
 <li class="post-card">
   <a href={getPostUrl(id, filePath, Astro.currentLocale)} class="group block">
-    <Heading class="card-title group-hover:text-accent">{title}</Heading>
-    <p class="card-desc">{description}</p>
+    <Heading class="card-title">{title}</Heading>
+    {description && <p class="card-desc">{description}</p>}
   </a>
   <div class="card-meta">
     <DraftBadge {draft} />
     <Datetime {...props} />
-    {series && <span aria-hidden="true">·</span>}
+    {featured && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span class="card-featured">✦ 选读</span>
+      </>
+    )}
     {series && (
-      <a
-        class="card-series"
-        href={getRelativeLocaleUrl(locale, `series/${slugifyStr(series)}/`)}
-      >
-        {series}
-      </a>
+      <>
+        <span aria-hidden="true">·</span>
+        <a
+          class="card-series"
+          href={getRelativeLocaleUrl(locale, `series/${slugifyStr(series)}/`)}
+        >
+          {series}
+        </a>
+      </>
     )}
   </div>
 </li>
 
 <style>
   .post-card {
-    padding-block: 1.65rem;
-    border-bottom: 1px solid var(--border);
+    padding-block: 1.55rem;
+    border-bottom: 1px solid var(--border-soft);
   }
   .post-card:last-child {
     border-bottom: 0;
   }
   .card-title {
     font-family: var(--font-heading);
-    font-size: 1.48rem;
-    line-height: 1.48;
-    font-weight: 680;
-    letter-spacing: 0.02em;
+    font-size: 1.44rem;
+    line-height: 1.44;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: var(--fg);
     text-wrap: balance;
-    transition: color 140ms;
+    transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .post-card a:hover .card-title {
+    color: var(--thread);
   }
   @media (max-width: 30rem) {
     .card-title {
-      font-size: 1.42rem;
-      letter-spacing: 0.012em;
+      font-size: 1.36rem;
     }
   }
   .card-desc {
     margin-top: 0.35rem;
     color: var(--fg-muted);
-    line-height: 1.8;
-    letter-spacing: 0.02em;
+    line-height: 1.78;
+    letter-spacing: 0.015em;
     text-wrap: pretty;
+  }
+  .card-featured {
+    color: var(--thread);
   }
   .card-series {
     color: var(--sage);
   }
   .card-series:hover,
   .card-series:focus-visible {
-    color: var(--accent);
+    color: var(--thread);
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
   .card-meta {
     font-family: var(--font-ui);
-    margin-top: 0.6rem;
+    margin-top: 0.55rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.45rem 0.65rem;
     font-size: var(--ui-size);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     color: var(--fg-muted);
   }
 </style>

@@ -11,7 +11,7 @@
 
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    color: var(--fg);
+    color: var(--fg-body);
     font-variant-numeric: oldstyle-nums proportional-nums;
     line-break: strict;
     overflow-wrap: break-word;
@@ -175,16 +175,19 @@
       margin-block: 2.5em;
       text-align: center;
       &::after {
-        content: "⁂";
-        color: var(--fg-muted);
-        letter-spacing: 0.5em;
+        content: "— ✦ —";
+        color: var(--thread);
+        font-size: 0.82em;
+        letter-spacing: 0.25em;
+        opacity: 0.85;
       }
     }
 
     & blockquote {
       position: relative;
-      padding-inline-start: 1.25em;
-      border-inline-start: 2px solid var(--sage);
+      padding: 0.85em 1.25em;
+      border-inline-start: 2px solid var(--thread);
+      background: var(--bg-soft);
       font-style: normal;
       font-weight: 500;
       color: var(--fg);
@@ -193,6 +196,7 @@
       }
       & blockquote {
         border-inline-start-color: var(--border);
+        background: transparent;
       }
       & footer,
       & cite {

@@ -1,13 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconArrowRight from "@sage/assets/icons/IconArrowRight.svg";
 import Layout from "@sage/layouts/Layout.astro";
 import Header from "@sage/components/Header.astro";
 import Footer from "@sage/components/Footer.astro";
-import Socials from "@sage/components/Socials.astro";
-import Card from "@sage/components/Card.astro";
 import { getSortedPosts } from "@sage/utils/getSortedPosts";
+import { getPostUrl } from "@sage/utils/getPostPaths";
+import { getUniqueTags } from "@sage/utils/getUniqueTags";
+import { getAssetPath } from "@sage/utils/withBase";
+import { slugifyStr } from "@sage/utils/slugify";
 import { useTranslations } from "@sage/i18n";
 import config from "@sage/config";
 
@@ -16,91 +17,516 @@ const { posts: postsConfig, home, site } = config;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
-const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const allPosts = await getCollection("posts");
+const sortedPosts = getSortedPosts(allPosts);
+const indexPosts = sortedPosts.slice(0, postsConfig.perIndex);
+const totalCount = sortedPosts.length;
+const uniqueTags = getUniqueTags(allPosts).slice(0, 5);
+const rssUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
+
+function formatLedgerDate(date: Date, tz?: string) {
+  const parts = new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: tz ?? site.timezone,
+  }).formatToParts(date);
+  const y = parts.find(p => p.type === "year")?.value ?? "";
+  const m = parts.find(p => p.type === "month")?.value ?? "";
+  const d = parts.find(p => p.type === "day")?.value ?? "";
+  return `${y} · ${m} · ${d}`;
+}
+
+function formatSpecimenNum(idxFromTop: number) {
+  const num = totalCount - idxFromTop;
+  return `N° ${String(num).padStart(2, "0")}`;
+}
 ---
 
 <Layout>
   <Header />
-  <main id="main-content" class="app-layout pb-12">
-    <div class="max-w-measure mx-auto">
-      <section class="hero">
-        <h1>{home.title ?? site.title}</h1>
-        {home.intro && <p class="intro" set:html={home.intro} />}
-        <div class="mt-6">
-          <Socials
-            rss={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
+
+  <main id="main-content" class="app-layout pb-14">
+    <div class="folio-spread">
+      <!-- Left Folio: Pressed-Flower Herbarium Cover -->
+      <aside class="specimen-folio" aria-label="草园扉页标本">
+        <div class="specimen-top">
+          <span class="specimen-label">Herbier · 扉页标本</span>
+          <span class="specimen-num">N° 01</span>
+        </div>
+
+        <figure class="specimen-plate">
+          <img
+            src={getAssetPath("images/herbarium-specimen.jpg")}
+            alt="一束用细红线系住的白水仙与鼠尾草压花标本"
+            width="600"
+            height="800"
+            loading="eager"
+            decoding="async"
           />
+        </figure>
+
+        <div class="specimen-caption">
+          <p class="specimen-latin">Narcissus &amp; Salvia</p>
+          <p class="specimen-zh">水仙与鼠尾草</p>
+
+          <div class="thread-rule specimen-divider" aria-hidden="true">✦</div>
+
+          {home.intro && (
+            <p class="specimen-quote" set:html={home.intro} />
+          )}
+          <p class="specimen-whisper dark:hidden">
+            白昼 · 纸上的花园，字与叶都在日光下慢慢舒展。
+          </p>
+          <p class="specimen-whisper hidden dark:block">
+            入夜 · 月光下的花园，翻开一页深蓝夜读册。
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Folio: Sommaire Directory Ledger -->
+      <section class="sommaire-folio" aria-labelledby="sommaire-heading">
+        <div class="sommaire-header">
+          <h1 id="sommaire-heading" class="sommaire-title">草园目录</h1>
+          <span class="sommaire-latin" aria-hidden="true">sommaire</span>
+        </div>
+
+        {uniqueTags.length > 0 && (
+          <div
+            class="filter-tabs"
+            role="tablist"
+            aria-label="按标签筛选目录"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-filter="all"
+            >
+              全部<span class="filter-count">{indexPosts.length}</span>
+            </button>
+            {uniqueTags.map(({ tag, tagName, count }) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-filter={tag}
+              >
+                {tagName}<span class="filter-count">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <ol class="ledger-list" id="herbarium-ledger">
+          {indexPosts.map((post, idx) => {
+            const postTags = post.data.tags.map(tg => slugifyStr(tg));
+            const primaryTag = post.data.tags[0];
+            return (
+              <li
+                class="ledger-item"
+                data-tags={postTags.join(",")}
+              >
+                <a
+                  href={getPostUrl(post.id, post.filePath, Astro.currentLocale)}
+                  class="ledger-row"
+                >
+                  <span class="entry-num" aria-hidden="true">
+                    {formatSpecimenNum(idx)}
+                  </span>
+                  <h2 class="entry-title">{post.data.title}</h2>
+                  <span class="entry-right">
+                    <time datetime={post.data.pubDatetime.toISOString()}>
+                      {formatLedgerDate(
+                        post.data.pubDatetime,
+                        post.data.timezone
+                      )}
+                    </time>
+                    {post.data.featured ? (
+                      <span class="entry-mark">✦ 选读</span>
+                    ) : primaryTag ? (
+                      <span class="entry-tag">{primaryTag}</span>
+                    ) : null}
+                  </span>
+                  {post.data.description && (
+                    <p class="entry-desc">{post.data.description}</p>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div class="ledger-footer">
+          <a
+            href={getRelativeLocaleUrl(locale, "posts")}
+            class="ledger-link-primary"
+          >
+            {t.home.allPosts}
+            <span aria-hidden="true">→</span>
+          </a>
+          <div class="ledger-sublinks">
+            <a href={getRelativeLocaleUrl(locale, "archives")}>按年月归档</a>
+            <span aria-hidden="true">·</span>
+            <a href={rssUrl}>订阅 RSS</a>
+          </div>
         </div>
       </section>
-
-      {featuredPosts.length > 0 && (
-        <section aria-labelledby="featured-heading" class="mt-14">
-          <h2 id="featured-heading" class="section-label small-caps">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {recentPosts.length > 0 && (
-        <section aria-labelledby="recent-heading" class="mt-14">
-          <h2 id="recent-heading" class="section-label small-caps">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div class="mt-10">
-        <a
-          href={getRelativeLocaleUrl(locale, "posts")}
-          class="text-accent inline-flex items-center gap-1 hover:underline"
-        >
-          {t.home.allPosts}
-          <IconArrowRight class="size-4 rtl:-rotate-180" />
-        </a>
-      </div>
     </div>
   </main>
+
   <Footer />
 </Layout>
 
+<script>
+  function initLedgerFilter() {
+    const tablist = document.querySelector<HTMLElement>(".filter-tabs");
+    const list = document.getElementById("herbarium-ledger");
+    if (!tablist || !list) return;
+
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const items = [...list.querySelectorAll<HTMLLIElement>(".ledger-item")];
+
+    function select(tab: HTMLButtonElement) {
+      const filter = tab.dataset.filter ?? "all";
+      for (const t of tabs) {
+        t.setAttribute("aria-selected", String(t === tab));
+      }
+      for (const item of items) {
+        const tags = (item.dataset.tags ?? "").split(",").filter(Boolean);
+        item.hidden = filter !== "all" && !tags.includes(filter);
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const next =
+            tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+          next.focus();
+          select(next);
+        }
+      });
+    });
+  }
+
+  initLedgerFilter();
+  document.addEventListener("astro:after-swap", initLedgerFilter);
+</script>
+
 <style>
-  .hero {
-    padding-top: clamp(2.75rem, 6vw, 4.75rem);
+  .folio-spread {
+    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+    display: grid;
+    grid-template-columns: minmax(275px, 0.84fr) minmax(0, 1.52fr);
+    gap: clamp(2rem, 4.2vw, 3.6rem);
+    align-items: start;
   }
-  .hero h1 {
-    font-size: clamp(2.85rem, 2rem + 3.4vw, 4.25rem);
-    line-height: 1.24;
+
+  /* Left Specimen Card */
+  .specimen-folio {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+    transition:
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .specimen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border-soft);
+    font-family: var(--font-serif);
+    font-size: var(--ui-size);
+    color: var(--fg-muted);
+  }
+
+  .specimen-label {
+    font-style: italic;
+  }
+
+  .specimen-num {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .specimen-plate {
+    margin: 1rem 0;
+    padding: 0.55rem;
+    background: var(--plate-bg);
+    border: 1px solid color-mix(in oklab, var(--gold-line) 36%, transparent);
+  }
+
+  .specimen-plate img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    mix-blend-mode: var(--plate-blend);
+    filter: var(--plate-filter);
+  }
+
+  .specimen-caption {
+    text-align: center;
+    padding-top: 0.15rem;
+  }
+
+  .specimen-latin {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--ui-size);
+    color: var(--fg-muted);
+  }
+
+  .specimen-zh {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--fg);
+    letter-spacing: 0.08em;
+  }
+
+  .specimen-divider {
+    margin: 0.85rem 0;
+  }
+
+  .specimen-quote {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--fg-body);
+  }
+
+  .specimen-whisper {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+
+  /* Right Directory Ledger */
+  .sommaire-folio {
+    padding-top: 0.25rem;
+  }
+
+  .sommaire-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .sommaire-title {
+    margin: 0;
+    font-size: clamp(2.05rem, 3.5vw, 2.7rem);
     font-weight: 800;
-    letter-spacing: 0.035em;
+    line-height: 1.18;
+    letter-spacing: 0.04em;
+    color: var(--fg);
   }
-  .intro {
-    margin-top: 1.05rem;
-    font-size: clamp(1.12rem, 1.03rem + 0.42vw, 1.32rem);
-    font-weight: 500;
-    line-height: 1.75;
-    letter-spacing: 0.035em;
+
+  .sommaire-latin {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--ui-size);
+    color: var(--fg-muted);
+  }
+
+  /* Filter Tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 1.35rem;
+    overflow-x: auto;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-ui);
+    font-size: var(--ui-size);
+    scrollbar-width: none;
+  }
+
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tabs [role="tab"] {
+    position: relative;
+    flex: none;
+    padding-bottom: 0.2rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .filter-tabs [role="tab"]:hover,
+  .filter-tabs [role="tab"][aria-selected="true"] {
+    color: var(--fg);
+  }
+
+  .filter-tabs [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.68rem;
+    border-bottom: 2px solid var(--thread);
+  }
+
+  .filter-count {
+    margin-inline-start: 0.3rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+    opacity: 0.85;
+  }
+
+  /* Ledger Rows */
+  .ledger-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ledger-item {
+    border-bottom: 1px solid var(--border-soft);
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ledger-item[hidden] {
+    display: none;
+  }
+
+  .ledger-item:hover {
+    background: color-mix(in oklab, var(--bg-raised) 68%, transparent);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    padding-block: 1.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .entry-num {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--ui-size);
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entry-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.42rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--fg);
+    text-wrap: balance;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ledger-row:hover .entry-title {
+    color: var(--thread);
+  }
+
+  .entry-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: var(--font-ui);
+    font-size: var(--ui-size);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .entry-mark {
+    color: var(--thread);
+  }
+
+  .entry-tag {
+    color: var(--accent);
+  }
+
+  .entry-desc {
+    grid-column: 2 / 4;
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.78;
     color: var(--fg-muted);
     text-wrap: pretty;
   }
-  .section-label {
+
+  /* Quiet Ledger Footer */
+  .ledger-footer {
+    margin-top: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    font-family: var(--font-ui);
+    font-size: var(--ui-size);
+  }
+
+  .ledger-link-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--accent);
-    font-weight: 650;
-    font-size: 0.78rem;
-    letter-spacing: 0.2em;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.6rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+    padding-bottom: 2px;
+    transition:
+      color 160ms,
+      border-color 160ms;
+  }
+
+  .ledger-link-primary:hover {
+    color: var(--thread);
+    border-bottom-color: var(--thread);
+  }
+
+  .ledger-sublinks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--fg-muted);
+  }
+
+  .ledger-sublinks a:hover {
+    color: var(--fg);
+  }
+
+  @media (max-width: 58rem) {
+    .folio-spread {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+    .specimen-plate {
+      max-width: 19rem;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .ledger-row {
+      grid-template-columns: 3.1rem minmax(0, 1fr);
+      padding-inline: 0.15rem;
+    }
+    .entry-right {
+      grid-column: 2;
+      margin-top: 0.2rem;
+    }
+    .entry-desc {
+      grid-column: 2;
+    }
   }
 </style>

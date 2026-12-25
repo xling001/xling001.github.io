@@ -9,10 +9,14 @@ type Props = {
   size?: "sm" | "lg";
   /** Override the post count (otherwise looked up from the collection). */
   count?: number;
+  /** Whether to show the count badge beside the tag name. */
+  showCount?: boolean;
 };
 
-const { tag, tagName, size = "lg" } = Astro.props;
-const count = Astro.props.count ?? (await getTagCounts()).get(tag) ?? 0;
+const { tag, tagName, size = "lg", showCount = true } = Astro.props;
+const count = showCount
+  ? (Astro.props.count ?? (await getTagCounts()).get(tag) ?? 0)
+  : 0;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 ---
@@ -20,44 +24,46 @@ const locale = Astro.currentLocale ?? config.site.lang;
 <li>
   <a
     href={getRelativeLocaleUrl(locale, `tags/${tag}/`)}
-    class:list={[
-      "tag inline-flex items-center rounded-full px-3 py-1 transition-colors",
-      size,
-    ]}
+    class:list={["tag inline-flex items-center transition-colors", size]}
   >
     {tagName}
-    <span class="tag-count">
-      <span aria-hidden="true">{count}</span>
-      <span class="sr-only">（{count} 篇文章）</span>
-    </span>
+    {showCount && (
+      <span class="tag-count">
+        <span aria-hidden="true">{count}</span>
+        <span class="sr-only">（{count} 篇文章）</span>
+      </span>
+    )}
   </a>
 </li>
 
 <style>
   .tag {
     font-family: var(--font-ui);
-    line-height: 1.55;
+    line-height: 1.5;
     font-weight: 500;
-    letter-spacing: 0.035em;
-    /* Slightly deeper than the link moss so 12px labels clear 4.5:1 on their tinted paper. */
-    color: color-mix(in oklab, var(--accent) 74%, var(--fg));
-    background: color-mix(in oklab, var(--sage) 10%, var(--bg));
-    border: 1px solid color-mix(in oklab, var(--sage) 24%, transparent);
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    padding: 0.22rem 0.72rem;
+    color: var(--fg);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+  }
+  .tag:hover {
+    color: var(--thread);
+    border-color: color-mix(in oklab, var(--thread) 55%, var(--border));
   }
   .tag.sm {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
+    padding: 0.16rem 0.62rem;
   }
   .tag.lg {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
   .tag-count {
-    margin-inline-start: 0.42em;
-    padding-inline-start: 0.42em;
-    border-inline-start: 1px solid color-mix(in oklab, var(--sage) 32%, transparent);
+    margin-inline-start: 0.45em;
+    padding-inline-start: 0.45em;
+    border-inline-start: 1px solid var(--border);
     font-variant-numeric: tabular-nums;
-    opacity: 0.72;
-  }
-  .tag:hover .tag-count {
-    opacity: 1;
+    color: var(--fg-muted);
   }
 </style>

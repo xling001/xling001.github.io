@@ -2,7 +2,6 @@
 import { getEntry, render } from "astro:content";
 import Layout from "@sage/layouts/Layout.astro";
 import Header from "@sage/components/Header.astro";
-import Main from "@sage/components/Main.astro";
 import Footer from "@sage/components/Footer.astro";
 import config from "@sage/config";
 
@@ -25,12 +24,72 @@ const { Content } = await render(about);
 >
   <Header />
 
-  <Main pageTitle={about.data.title}>
-    <!-- The prose flow rules style direct children, so wrap the content itself. -->
-    <div class="app-prose mt-6">
-      <Content />
+  <main id="main-content" class="app-layout my-8 sm:my-12">
+    <div class="about-sheet">
+      <div class="about-folio-bar">
+        <span class="about-latin">Herbier de Ling · 园记</span>
+        <span class="about-author">{config.site.author}</span>
+      </div>
+
+      <h1 class="about-title">{about.data.title}</h1>
+      {about.data.description && (
+        <p class="about-desc">{about.data.description}</p>
+      )}
+      <div class="thread-rule-left mt-5 mb-8" aria-hidden="true">✦</div>
+
+      <div class="app-prose">
+        <Content />
+      </div>
     </div>
-  </Main>
+  </main>
 
   <Footer />
 </Layout>
+
+<style>
+  .about-sheet {
+    max-width: calc(var(--measure) + 4.5rem);
+    margin-inline: auto;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    padding: clamp(1.5rem, 4.2vw, 3rem) clamp(1.25rem, 4.5vw, 3.25rem);
+  }
+  @media (max-width: 40rem) {
+    .about-sheet {
+      background: transparent;
+      border: 0;
+      padding: 0.5rem 0 1.5rem;
+    }
+  }
+  .about-folio-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    font-family: var(--font-serif);
+    font-size: var(--ui-size);
+    color: var(--fg-muted);
+  }
+  .about-latin {
+    font-style: italic;
+  }
+  .about-author {
+    color: var(--gold);
+  }
+  .about-title {
+    margin: 0;
+    font-size: clamp(1.95rem, 1.5rem + 1.8vw, 2.55rem);
+    font-weight: 760;
+    line-height: 1.28;
+    letter-spacing: 0.03em;
+    color: var(--fg);
+  }
+  .about-desc {
+    margin-top: 0.65rem;
+    color: var(--fg-muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+  }
+</style>

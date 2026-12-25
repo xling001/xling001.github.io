@@ -1,10 +1,51 @@
-/* Article page layout: reading column + pinned TOC rail. */
+/* Article page layout: Herbarium specimen slip + reading column + pinned TOC rail. */
+.post-sheet {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  padding: clamp(1.5rem, 4.2vw, 3.25rem) clamp(1.25rem, 4.8vw, 3.5rem);
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 40rem) {
+  .post-sheet {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+}
+
+.post-folio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: clamp(1.65rem, 3.2vw, 2.35rem);
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-serif);
+  font-size: var(--ui-size);
+  color: var(--fg-muted);
+}
+
+.post-folio-bar .folio-latin {
+  font-style: italic;
+}
+
+.post-folio-bar .folio-num {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
 .post-grid {
   display: grid;
   grid-template-columns: minmax(0, var(--measure));
   justify-content: center;
   row-gap: 2rem;
 }
+
 @media (min-width: 70rem) {
   .post-grid.has-toc {
     grid-template-columns: minmax(0, var(--measure)) var(--rail);
@@ -17,93 +58,129 @@
   }
   .post-rail {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 2 / span 2;
   }
   .post-toc-inline {
     display: none;
   }
 }
+
 @media (max-width: 69.999rem) {
   .post-rail {
     display: none;
   }
 }
+
+.post-header {
+  padding-bottom: 0.5rem;
+}
+
 .post-title {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 1.45rem + 2.35vw, 3rem);
+  font-size: clamp(1.95rem, 1.45rem + 2.15vw, 2.85rem);
   line-height: 1.24;
-  font-weight: 750;
-  letter-spacing: 0.008em;
+  font-weight: 760;
+  letter-spacing: 0.01em;
+  color: var(--fg);
   text-wrap: balance;
 }
+
 .post-dek {
-  margin-top: 0.75rem;
-  font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.3rem);
-  line-height: 1.7;
+  margin-top: 0.7rem;
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.26rem);
+  line-height: 1.72;
   font-style: normal;
   font-weight: 500;
   color: var(--fg-muted);
   text-wrap: pretty;
 }
+
+.post-thread-divider {
+  margin-top: 1.25rem;
+  margin-bottom: 1rem;
+}
+
 .post-meta {
   font-family: var(--font-ui);
-  margin-top: 1.1rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.85rem;
   color: var(--fg-muted);
   font-size: var(--ui-size);
+  font-variant-numeric: tabular-nums;
 }
+
 .series-link {
   color: var(--sage);
   text-decoration: none;
-  transition: color 120ms;
+  transition: color 140ms;
 }
+
 .series-link:hover,
 .series-link:focus-visible {
-  color: var(--accent);
+  color: var(--thread);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+
 .post-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.5rem;
+  gap: 0.4rem 0.55rem;
   margin-top: 0.9rem;
 }
+
+/* Quiet herbarium ending colophon inside post footer */
+.post-colophon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--border);
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--fg-muted);
+}
+
+.post-colophon-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--thread);
+  letter-spacing: 0.06em;
+}
+
+.post-colophon-sign {
+  font-family: var(--font-serif);
+  color: var(--fg-muted);
+  letter-spacing: 0.08em;
+}
+
 .post-footer {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
+  gap: 1.65rem;
+  margin-top: 2.25rem;
+  padding-top: 1.85rem;
+  border-top: 1px solid var(--border-soft);
 }
-/* The citation draws its own rule above; don't stack a second one on it. */
+
 .post-footer:has(> .citation:first-child) {
   padding-top: 0;
   border-top: 0;
 }
 
-/*
- * Breakout figures (images, diagrams, anything with these classes):
- *
- *   .figure-wide  column + TOC rail on desktop; up to 64rem elsewhere
- *   .figure-full  the whole viewport minus the page gutter on each side
- *
- * Widths use container units against <body> (cqw), not vw: 100vw includes the
- * scrollbar and would cause horizontal scrolling. --bleed-left is the distance
- * from the text column's left edge to the viewport's left edge.
- */
+/* Breakout figures */
 .post-body {
   --col-w: min(var(--measure), 100cqw - 2 * var(--gutter));
-  /* Single centred column (no rail, or narrow screens). */
   --bleed-left: calc((100cqw - var(--col-w)) / 2);
 }
+
 @media (min-width: 70rem) {
   .post-grid.has-toc .post-body {
-    /* Column is the left track of a centred [measure | gap | rail] grid. */
     --bleed-left: calc(
       max(0px, (100cqw - var(--page-max) - 2 * var(--gutter)) / 2) +
         var(--gutter)
@@ -121,18 +198,19 @@
     (var(--col-w) - min(100cqw - 2 * var(--gutter), 64rem)) / 2
   );
 }
+
 @media (min-width: 70rem) {
   .post-grid.has-toc .post-body .figure-wide {
-    width: var(--page-max);
+    width: calc(var(--measure) + var(--rail-gap) + var(--rail));
     margin-inline-start: 0;
   }
 }
 
-/* Full: edge to edge, keeping the page gutter as a safety margin. */
 .post-body :is(.figure-full, .full-bleed) {
   width: calc(100cqw - 2 * var(--gutter));
   margin-inline-start: calc(var(--gutter) - var(--bleed-left));
 }
+
 .post-body :is(.figure-full, .full-bleed) img {
   width: 100%;
 }

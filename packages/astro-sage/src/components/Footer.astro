@@ -9,23 +9,19 @@ type Props = {
 
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 const currentYear = new Date().getFullYear();
+const rssUrl = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
 ---
 
 <footer
   class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <div class="border-border text-muted-foreground flex flex-col items-center justify-between gap-3 border-t py-8 text-sm sm:flex-row">
+  <div class="border-border text-muted-foreground flex flex-col items-center justify-between gap-3 border-t py-7 text-sm sm:flex-row">
     <p class="tracking-wide">
-      © {currentYear} {config.site.author} · 草园里长出的字
-      <span class="mx-2 opacity-45" aria-hidden="true">|</span>
-      <a
-        class="hover:text-accent underline decoration-dotted underline-offset-4"
-        href="https://github.com/chintak/astro-sage"
-      >
-        以 AstroSage 排版
-      </a>
+      © {currentYear} {config.site.author} · {config.site.title}
+      <span class="mx-2 opacity-45" aria-hidden="true">·</span>
+      <span class="font-serif italic" aria-hidden="true">Herbier de Ling</span>
     </p>
-    <Socials />
+    <Socials rss={rssUrl} />
   </div>
 </footer>

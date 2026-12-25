@@ -14,12 +14,26 @@
   /* Lets breakout figures measure the viewport without its scrollbar (cqw). */
   body {
     container-type: inline-size;
+    transition:
+      background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Whisper-subtle cotton paper fiber overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   html {
     font-family: var(--font-body);
     font-optical-sizing: auto;
     font-kerning: normal;
     text-rendering: optimizeLegibility;
+    text-autospace: ideograph-numeric ideograph-alpha;
     /* CJK has no true italics in these faces; never synthesise slanted glyphs. */
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
@@ -85,10 +99,51 @@
 }
 
 @utility active-nav {
-  @apply text-accent underline decoration-1 underline-offset-[6px];
+  color: var(--fg);
+  position: relative;
 }
 
-/* UI label: uppercase, tracked, in the UI family (mono by default). */
+/* Herbarium signature delicate thread divider */
+.thread-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--thread);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+.thread-rule::before,
+.thread-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in oklab, var(--thread) 38%, transparent);
+}
+
+/* Left-anchored quiet thread rule for subpages */
+.thread-rule-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--thread);
+  font-size: 0.68rem;
+  line-height: 1;
+}
+.thread-rule-left::before {
+  content: "";
+  width: 2.2rem;
+  height: 1px;
+  background: color-mix(in oklab, var(--thread) 65%, transparent);
+}
+.thread-rule-left::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* UI label: tracked in the UI family. */
 @utility small-caps {
   font-family: var(--font-ui);
   text-transform: uppercase;
@@ -106,5 +161,11 @@
   /* Native cross-document view transitions: zero JavaScript. */
   @view-transition {
     navigation: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
   }
 }

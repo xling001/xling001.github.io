@@ -2,9 +2,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection } from "astro:content";
 import { postFilter } from "@sage/utils/postFilter";
-import IconSunHigh from "@sage/assets/icons/IconSunHigh.svg";
 import IconSearch from "@sage/assets/icons/IconSearch.svg";
-import IconMoon from "@sage/assets/icons/IconMoon.svg";
 import IconMenuDeep from "@sage/assets/icons/IconMenuDeep.svg";
 import { stripBase, stripLocale } from "@sage/utils/withBase";
 import { useTranslations } from "@sage/i18n";
@@ -45,16 +43,17 @@ const links = [
 </a>
 
 <header class="app-layout">
-  <div class="border-border flex items-center justify-between gap-6 border-b py-[1.35rem] sm:py-[1.6rem]">
+  <div class="header-inner">
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="site-title text-xl font-semibold whitespace-nowrap sm:text-2xl"
+      class="brand-group"
     >
-      {site.title}
+      <span class="site-title">{site.title}</span>
+      <span class="brand-latin" aria-hidden="true">Herbier de Ling</span>
     </a>
 
-    <nav aria-label="Main" class="flex items-center gap-1 sm:gap-2">
-      <ul class="hidden items-center gap-5 md:flex">
+    <nav aria-label="主导航" class="nav-right">
+      <ul class="nav-links">
         {links.map(l => (
           <li>
             <a
@@ -71,24 +70,35 @@ const links = [
       {features.search !== false && (
         <a
           href={getRelativeLocaleUrl(locale, "search")}
-          class="icon-btn"
+          class:list={["icon-btn", { "active-icon": isActive("/search") }]}
           title={t.nav.search}
           aria-label={t.nav.search}
         >
-          <IconSearch class="size-5" />
+          <IconSearch class="size-[1.15rem]" />
         </a>
       )}
 
       {features.lightAndDarkMode && (
         <button
           id="theme-btn"
-          class="icon-btn"
+          type="button"
+          class="jour-nuit-btn"
           title={t.a11y.toggleTheme}
-          aria-label="auto"
           aria-live="polite"
         >
-          <IconMoon class="size-5 dark:hidden" />
-          <IconSunHigh class="hidden size-5 dark:block" />
+          <span class="jn-state jn-light">
+            <span class="jn-symbol" aria-hidden="true">☀</span>
+            <span class="jn-latin" aria-hidden="true">jour</span>
+            <span class="jn-zh-full">纸上花园</span>
+            <span class="jn-zh-short">昼</span>
+          </span>
+          <span class="jn-state jn-dark">
+            <span class="jn-symbol" aria-hidden="true">☾</span>
+            <span class="jn-latin" aria-hidden="true">nuit</span>
+            <span class="jn-zh-full">月下花园</span>
+            <span class="jn-zh-short">夜</span>
+          </span>
+          <span class="sr-only">（切换明暗主题）</span>
         </button>
       )}
 
@@ -103,7 +113,7 @@ const links = [
             <li>
               <a
                 href={getRelativeLocaleUrl(locale, l.path.slice(1))}
-                class:list={{ "active-nav": isActive(l.path) }}
+                class:list={{ "active-mobile": isActive(l.path) }}
               >
                 {l.label}
               </a>
@@ -116,35 +126,162 @@ const links = [
 </header>
 
 <style>
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+  @media (min-width: 40rem) {
+    .header-inner {
+      padding-block: 1.35rem;
+    }
+  }
+  .brand-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    white-space: nowrap;
+  }
   .site-title {
-    font-size: clamp(1.42rem, 1.3rem + 0.45vw, 1.72rem);
-    font-weight: 780;
-    letter-spacing: 0.065em;
+    font-family: var(--font-heading);
+    font-size: clamp(1.38rem, 1.25rem + 0.42vw, 1.65rem);
+    font-weight: 760;
+    letter-spacing: 0.06em;
     color: var(--fg);
   }
+  .brand-latin {
+    display: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+  @media (min-width: 40rem) {
+    .brand-latin {
+      display: inline;
+    }
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  @media (min-width: 48rem) {
+    .nav-right {
+      gap: 0.85rem;
+    }
+  }
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 1.35rem;
+    margin-inline-end: 0.35rem;
+  }
+  @media (min-width: 48rem) {
+    .nav-links {
+      display: flex;
+    }
+  }
   .nav-link {
+    position: relative;
+    padding-block: 0.25rem;
+    font-size: var(--ui-size);
     color: var(--fg-muted);
     font-weight: 500;
-    letter-spacing: 0.06em;
-    transition: color 140ms;
+    letter-spacing: 0.05em;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-link:hover {
     color: var(--fg);
   }
+  .nav-link.active-nav {
+    color: var(--fg);
+  }
+  .nav-link.active-nav::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.15rem;
+    border-bottom: 1.5px solid var(--thread);
+  }
   .icon-btn {
     display: inline-grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.15rem;
+    height: 2.15rem;
     border-radius: 999px;
     color: var(--fg-muted);
     transition:
-      color 120ms,
-      background-color 120ms;
+      color 140ms,
+      background-color 140ms;
   }
-  .icon-btn:hover {
+  .icon-btn:hover,
+  .icon-btn.active-icon {
     color: var(--fg);
+    background: var(--bg-soft);
+  }
+  .jour-nuit-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
     background: var(--bg-raised);
+    color: var(--fg);
+    font-size: var(--ui-size);
+    line-height: 1.3;
+    white-space: nowrap;
+    transition:
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .jour-nuit-btn:hover {
+    border-color: var(--gold-line);
+  }
+  .jn-state {
+    align-items: center;
+    gap: 0.38rem;
+  }
+  .jn-light {
+    display: inline-flex;
+  }
+  .jn-dark {
+    display: none;
+  }
+  :global([data-theme="dark"]) .jn-light {
+    display: none;
+  }
+  :global([data-theme="dark"]) .jn-dark {
+    display: inline-flex;
+  }
+  .jn-symbol {
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .jn-latin {
+    display: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--gold);
+  }
+  .jn-zh-full {
+    display: none;
+  }
+  .jn-zh-short {
+    display: inline;
+  }
+  @media (min-width: 40rem) {
+    .jn-latin {
+      display: inline;
+    }
+    .jn-zh-full {
+      display: inline;
+    }
+    .jn-zh-short {
+      display: none;
+    }
   }
   .mobile-menu {
     position: relative;
@@ -160,20 +297,24 @@ const links = [
     position: absolute;
     inset-inline-end: 0;
     top: calc(100% + 0.5rem);
-    z-index: 20;
-    min-width: 11rem;
-    padding: 0.5rem;
+    z-index: 30;
+    min-width: 10.5rem;
+    padding: 0.45rem;
     border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    background: var(--bg);
-    box-shadow: 0 8px 24px -12px rgb(58 49 38 / 0.35);
+    border-radius: 0.45rem;
+    background: var(--bg-raised);
+    box-shadow: 0 10px 26px -14px rgb(15 24 32 / 0.35);
   }
   .mobile-menu li a {
     display: block;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem;
+    border-radius: 0.3rem;
+    color: var(--fg-muted);
+    font-size: var(--ui-size);
   }
-  .mobile-menu li a:hover {
-    background: var(--bg-raised);
+  .mobile-menu li a:hover,
+  .mobile-menu li a.active-mobile {
+    color: var(--fg);
+    background: var(--bg-soft);
   }
 </style>

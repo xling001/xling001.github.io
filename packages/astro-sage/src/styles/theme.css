@@ -1,8 +1,8 @@
 /*
- * 苓的草园 design tokens.
- * Every colour comes from here. Light is warm rice paper (#f5f0e3); dark is
- * a deep moss "night reading" green (#22332a). Body text targets >= 7:1,
- * muted text and links >= 4.5:1, measured against their actual surfaces.
+ * 苓的草园 · 昼夜压花册 (Herbier de Ling) design tokens.
+ * Light ("jour · 纸上花园"): warm handmade cotton paper (#f3ede0) with moss ink.
+ * Dark  ("nuit · 月下花园"): deep Prussian moonlight blue (#131e29) with ivory ink.
+ * Every text/surface pair is tuned to clear WCAG AA (>= 4.5:1; body >= 7:1).
  */
 
 @theme inline {
@@ -12,7 +12,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-fg);
   --color-sage: var(--sage);
-  --color-muted: var(--bg-raised);
+  --color-thread: var(--thread);
+  --color-gold: var(--gold);
+  --color-muted: var(--bg-soft);
   --color-muted-foreground: var(--fg-muted);
   --color-border: var(--border);
   --font-app: var(--font-body);
@@ -23,8 +25,7 @@
 /*
  * Typography and layout tokens.
  * 中文 reads in self-hosted Noto Serif SC, Latin and numerals in Newsreader.
- * Interface labels use Noto Sans SC rather than a monospace face: the theme's
- * original JetBrains Mono voice felt like a developer blog, not a garden.
+ * Interface labels use Noto Sans SC.
  */
 :root {
   --font-cjk-serif: "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
@@ -34,41 +35,50 @@
   --font-ui: var(--font-cjk-sans);
   --font-code: var(--font-mono), ui-monospace, monospace;
 
-  /* 18px Noto Serif SC; CJK needs a more generous line box than Latin text. */
+  /* 18px Noto Serif SC; generous line box for comfortable CJK long-form reading. */
   --text-body: 1.125rem;
-  --leading-body: 1.92;
+  --leading-body: 1.94;
   --heading-weight: 700;
-  --heading-tracking: 0.01em;
-  --heading-scale: 1.2;
-  --ui-size: 0.8125rem;
+  --heading-tracking: 0.012em;
+  --heading-scale: 1.18;
+  --ui-size: 0.85rem;
   --label-tracking: 0.1em;
 
   /*
-   * Reading column, defined in CJK glyphs: 32–36 full-width characters per
-   * line (576–648px at 18px), growing gently with the viewport in between.
+   * Reading column: 32–36 full-width CJK glyphs per line (576–648px at 18px).
    */
   --measure-min: calc(var(--text-body) * 32);
   --measure-max: calc(var(--text-body) * 36);
   --measure: clamp(var(--measure-min), 44vw, var(--measure-max));
-  --rail: 14.5rem;
-  --rail-gap: clamp(2.25rem, 3.6vw, 3.25rem);
-  --gutter: clamp(1.15rem, 4vw, 2.25rem);
-  --page-max: calc(var(--measure) + var(--rail-gap) + var(--rail));
+  --rail: 14rem;
+  --rail-gap: clamp(2.25rem, 3.6vw, 3.5rem);
+  --gutter: clamp(1.15rem, 4vw, 2.5rem);
+  --page-max: 68rem;
 }
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f0e3;          /* 宣纸 */
-  --bg-raised: #ede6d3;   /* 略深一层的纸面 */
-  --fg: #22332a;          /* 墨绿 */
-  --fg-muted: #56665a;    /* 苔灰；正文底 5.4:1 */
-  --accent: #4e6c53;      /* 深苔绿；链接与强调 5.1:1 */
-  --accent-fg: #fffbf2;
-  --sage: #4a6550;
-  --border: #dcd2bc;
-  --selection: #dbe5cf;   /* 极淡的叶绿 */
-  --mark: #f0e2b4;        /* 干草金 */
+  --bg: #f3ede0;             /* 温润草纸 */
+  --bg-raised: #faf6ec;      /* 压花笺纸面 */
+  --bg-soft: #ece5d4;        /* 轻衬纸层 */
+  --fg: #203229;             /* 墨绿主墨 */
+  --fg-body: #2c3d34;        /* 长文正文墨 */
+  --fg-muted: #54645a;       /* 苔灰；对 #f3ede0 与 #faf6ec >= 5.2:1 */
+  --accent: #44624d;         /* 深苔绿；链接 >= 5.5:1 */
+  --accent-fg: #faf6ec;
+  --sage: #44624d;
+  --thread: #9c4045;         /* 干蔷薇红线；对 #f3ede0 与 #faf6ec >= 5.5:1 */
+  --gold: #7f6333;           /* 枯金编号与小字；>= 4.9:1 */
+  --gold-line: #b59760;      /* 极细装饰线用枯金 */
+  --border: #d7ceba;
+  --border-soft: rgba(182, 169, 145, 0.45);
+  --selection: #dce6d4;
+  --mark: #f0e2b4;
+  --plate-bg: #f6f1e4;
+  --plate-filter: none;
+  --plate-blend: multiply;
+  --grain-opacity: 0.026;
 
   --diff-ins: #3d7a33;
   --diff-del: #b83a2a;
@@ -76,24 +86,34 @@
   --diff-del-tint: 11%;
 
   --callout-note: #46657f;
-  --callout-tip: #4e6743;
+  --callout-tip: #44624d;
   --callout-important: #7a5390;
   --callout-warning: #8a5e0f;
-  --callout-caution: #a43d2c;
+  --callout-caution: #9c4045;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #22332a;          /* 夜读墨绿 */
-  --bg-raised: #2b4034;
-  --fg: #f3ecd9;          /* 暖米白 */
-  --fg-muted: #a9b7a2;
-  --accent: #a8c3a0;      /* 月下浅苔绿 */
-  --accent-fg: #1d2e24;
-  --sage: #b7cba8;
-  --border: #3d5546;
-  --selection: #405e4b;
-  --mark: #5b5230;
+  --bg: #131e29;             /* 月下普鲁士夜蓝 */
+  --bg-raised: #192836;      /* 月夜纸面 */
+  --bg-soft: #203243;        /* 轻衬夜面 */
+  --fg: #f0efe6;             /* 月白主墨 */
+  --fg-body: #d8e1de;        /* 月白正文 */
+  --fg-muted: #9bb1bf;       /* 月银灰；对 #131e29 与 #192836 >= 6.4:1 */
+  --accent: #a6c6ae;         /* 月光浅苔绿 */
+  --accent-fg: #131e29;
+  --sage: #a6c6ae;
+  --thread: #e2969b;         /* 月下干蔷薇；>= 6.8:1 */
+  --gold: #d8b979;           /* 淡星金；>= 8.2:1 */
+  --gold-line: #c7a86a;
+  --border: #2e4356;
+  --border-soft: rgba(88, 118, 145, 0.36);
+  --selection: #284256;
+  --mark: #4c4527;
+  --plate-bg: #1e3142;
+  --plate-filter: brightness(0.84) contrast(1.04) sepia(0.08);
+  --plate-blend: normal;
+  --grain-opacity: 0.022;
 
   --diff-ins: #8fcf74;
   --diff-del: #f2836f;
@@ -101,8 +121,8 @@
   --diff-del-tint: 10%;
 
   --callout-note: #8fb0cc;
-  --callout-tip: #a3b993;
+  --callout-tip: #a6c6ae;
   --callout-important: #c4a2d6;
   --callout-warning: #dcb25e;
-  --callout-caution: #e8907e;
+  --callout-caution: #e2969b;
 }
